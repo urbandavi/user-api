@@ -12,3 +12,8 @@ function authenticate(req, res, next) {
     }
 }
 
+const authorise = (...roles) => (req, res, next) =>{
+    roles.includes(req.user?.role) ?  next() : next(new AppError("Nincs jogosultsagod", 403))
+
+} 
+module.exports = {authenticate, authorise}
