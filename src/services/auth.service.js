@@ -11,7 +11,7 @@ const signToken = (user) =>
     jwt.sign({ id: user.id, role: user.role }, config.jwt.secret, { expiresIn: config.jwt.expiresIn });
 
 module.exports = {
-    async register({ name, emial, password }) {
+    async register({ name, email, password }) {
         const user = await userService.create({ name, email, password, role: 'user' })
         return { user, token: signToken(user) }
     },
@@ -21,7 +21,7 @@ module.exports = {
         if (!user || !await bcrypt.compare(password, user.password)) {
             throw new AppError("Hibás emial vagy jelszó!", 400);
         }
-        const { password: _, ...safeUser } = user.toJSON
+        const { password: _, ...safeUser } = user.toJSON()
         return { user: safeUser, token: signToken(user) }
     },
     verifyToken(token) {
