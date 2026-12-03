@@ -1,5 +1,5 @@
 
-const { DataTypes, Model } = require('sequelize')
+const { DataTypes } = require('sequelize')
 const sequelize = require('../db/sequelize')
 
 const User = sequelize.define('User', {
@@ -16,7 +16,7 @@ const User = sequelize.define('User', {
     password: {
         type: DataTypes.STRING(255), allowNull: false
     },
-    role: { type: DataTypes.ENUM('user', 'admin'), allowNull: false, defaultValue: 'user' }
+    //role: { type: DataTypes.ENUM('user', 'admin'), allowNull: false, defaultValue: 'user' }
 },
     {
         tableName: 'users',

@@ -1,0 +1,18 @@
+const sequelize = require("../db/sequelize");
+const {DataTypes} = require('sequelize')
+
+
+
+const UserRole = sequelize.define('UserRole', {
+    userId: {type: DataTypes.INTEGER.UNSIGNED, primaryKey:true},
+    roleId: {
+        type: DataTypes.INTEGER.UNSIGNED, primaryKey:true
+    }
+
+},
+    {tableName: 'uer_role', timestamps:true}
+)
+
+module.exports = UserRole;
+
+
