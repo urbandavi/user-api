@@ -1,29 +1,58 @@
 const bcrypt = require('bcrypt');
-const { sequelize, User } = require('../models');
+const { sequelize, User, Role } = require('../models');
 
+
+const roleNames = [
+    'admin', 'editor', 'user'
+]
 const users = [
 
     {
         name: 'Admin',
         email: 'admin@no.com',
         password: 'admin123',
-        role: 'admin'
+        role: ['admin', 'user', 'editor']
     },
     {
         name: 'TEszt Elek',
         email: 'teszt@elek.com',
         password: 'test123',
-        role: 'user'
+        role: ['user']
+    },
+    {
+        name: 'Editor Béla', email: 'bela@producer.com', password: "bela123", role: ['user', 'editor']
     }
 
 ];
 
 
-    (async () => {
-        await sequelize.sync()
-        for (const u of users) {
-            const hash = await bcrypt.hash(u.password, 10)
-            await User.findOrCreate({ where: { email: u.email }, defaults: { ...u, password: hash } })
+(async () => {
+    try {
+        await sequelize.sync();
+        for (const name of roleNames) {
+            await Role.findOrCreate({ where: { name } })
         }
+
+        for (const u of users) {
+            const [user] = await User.findOrCreate({
+                where: { email: u.email },
+                defaults: {
+                    name: u.name,
+                    email: u.email,
+                    password: await bcrypt.hashSync(u.password, 10),
+                }
+            })
+            const roles = await Role.findAll({ where: { name: u.role } })
+            await user.setRoles(roles)
+            console.log(`${u.email} : ${u.roles.join(', ')}`);
+            
+        }
+    } catch (e) {
+        console.error('Seed hiba: ', error.message);
+        process.exitCode = 1
+        
+    }
+    finally {
         await sequelize.close();
-    })();
+    }
+})();
