@@ -12,8 +12,13 @@ function authenticate(req, res, next) {
     }
 }
 
-const authorise = (...roles) => (req, res, next) =>{
-    roles.includes(req.user?.role) ?  next() : next(new AppError("Nincs jogosultsagod", 403))
-
-} 
-module.exports = {authenticate, authorise}
+function authorize (...allowed){
+    return (req,res,next) =>{
+        const roles = req.user?.roles || [];
+        if(!allowed.some((r)=>roles.includes(r))){
+            return next(new AppError('nincs jogosultságod', 403))
+        }
+        next();
+    }
+}
+module.exports = {authenticate, authorize}
